@@ -19,37 +19,36 @@ public class GraphQlDemoSimulation extends Simulation {
 
   GraphQlProtocolBuilder graphQlProtocol = graphql.endpoint("/graphql");
 
-  FeederBuilder<Object> countryCodes = listFeeder(List.of(
-    Map.of("code", "FR"),
-    Map.of("code", "DE"),
-    Map.of("code", "JP"),
-    Map.of("code", "BR"),
-    Map.of("code", "ZA")
-  )).circular();
+  FeederBuilder<Object> countryCodes =
+      listFeeder(
+              List.of(
+                  Map.of("code", "FR"),
+                  Map.of("code", "DE"),
+                  Map.of("code", "JP"),
+                  Map.of("code", "BR"),
+                  Map.of("code", "ZA")))
+          .circular();
 
-  ScenarioBuilder scn = scenario("Countries")
-    .feed(countryCodes)
-    .exec(
-      graphql
-        .query("query Country($code: ID!) { country(code: $code) { name capital currency } }")
-        .variable("code", "#{code}")
-        .check(
-          graphql.data.jsonPath("$.country.name").saveAs("name"),
-          graphql.data.jsonPath("$.country.capital").exists()
-        )
-    )
-    .pause(1)
-    .exec(
-      graphql
-        .query("query Continents { continents { code name } }")
-        .check(graphql.data.jsonPath("$.continents[*].name").findAll().exists())
-    );
+  ScenarioBuilder scn =
+      scenario("Countries")
+          .feed(countryCodes)
+          .exec(
+              graphql
+                  .query(
+                      "query Country($code: ID!) { country(code: $code) { name capital currency } }")
+                  .variable("code", "#{code}")
+                  .check(
+                      graphql.data.jsonPath("$.country.name").saveAs("name"),
+                      graphql.data.jsonPath("$.country.capital").exists()))
+          .pause(1)
+          .exec(
+              graphql
+                  .query("query Continents { continents { code name } }")
+                  .check(graphql.data.jsonPath("$.continents[*].name").findAll().exists()));
 
   // ./gradlew gatlingRun-io.gatling.graphql.demo.GraphQlDemoSimulation
 
   {
-    setUp(
-      scn.injectOpen(atOnceUsers(5))
-    ).protocols(httpProtocol, graphQlProtocol);
+    setUp(scn.injectOpen(atOnceUsers(5))).protocols(httpProtocol, graphQlProtocol);
   }
 }
