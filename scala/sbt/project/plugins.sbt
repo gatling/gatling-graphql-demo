@@ -1,1 +1,1 @@
-addSbtPlugin("io.gatling" % "gatling-sbt" % "4.20.2")
+addSbtPlugin("io.gatling" % "gatling-sbt" % "4.22.0")
